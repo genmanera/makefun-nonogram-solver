@@ -28,11 +28,18 @@ const FILLED = 1;
 const EMPTY = 2;
 
 // Work budgets (line solves), counted deterministically, never the clock.
-// Small puzzles solve in a few hundred; medium ones in tens of thousands.
-// The big 60-70 puzzles get a bounded share so the whole set stays far
-// inside the 60 s wall on one CPU.
-const PER_PUZZLE_BUDGET = 120000;
-const GLOBAL_BUDGET = 500000;
+// Small puzzles solve in a few hundred line solves, medium ones in tens of
+// thousands (the practice set's hardest medium one takes ~76,000). The big
+// 60-70 puzzles resist this search even at millions of line solves, so they
+// get a bounded share and the program always finishes far inside the 60 s
+// wall on one CPU.
+const GLOBAL_BUDGET = 400000;
+function puzzleBudget(puzzle) {
+  const side = Math.max(puzzle.width, puzzle.height);
+  if (side >= 60) return 40000;
+  if (side >= 40) return 150000;
+  return 5000;
+}
 
 // --- scratch buffers for solveLine, reused across calls (no per-call alloc) ---
 let scratch = null;
@@ -372,7 +379,7 @@ const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 let remaining = GLOBAL_BUDGET;
 for (const id of readdirSync(I).sort()) {
   const puzzle = readPuzzle(readFileSync(join(I, id, 'puzzle.txt'), 'utf8'));
-  const budget = Math.min(PER_PUZZLE_BUDGET, remaining);
+  const budget = Math.min(puzzleBudget(puzzle), remaining);
   const { grid, work } = search(puzzle, budget);
   // Charge only the work the search actually spent, so cheap puzzles leave
   // their share for the hard ones. Work is counted in line solves, never

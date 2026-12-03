@@ -18,8 +18,9 @@ dependencies, plain JavaScript).
    fewest unknown cells, filled first.
 
 All work is budgeted in line solves, never the clock, so two runs write the
-same bytes. Budgets: 120,000 line solves per puzzle, 500,000 for the whole
-set of 10 — far inside the 60 s wall on one CPU.
+same bytes. Budgets: 5,000 line solves a small puzzle, 150,000 a medium one,
+40,000 a big 60-70 one, 400,000 for the whole set of 10 — far inside the
+60 s wall on one CPU.
 
 ## Local run
 
